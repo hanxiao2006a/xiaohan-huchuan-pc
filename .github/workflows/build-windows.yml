@@ -1,0 +1,55 @@
+name: Build Windows (Setup + Portable)
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip source if present
+        shell: pwsh
+        run: |
+          if (Test-Path "xiaohan-huchuan-pc-src.zip") { Expand-Archive -Path xiaohan-huchuan-pc-src.zip -DestinationPath . -Force }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Publish
+        shell: pwsh
+        run: |
+          dotnet publish src/XiaohanHuchuan/XiaohanHuchuan.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o installer/payload
+          if (-not (Test-Path "installer/payload/XiaohanHuchuan.exe")) { throw "Publish failed" }
+          if (-not (Test-Path "installer/payload/index.html")) { Copy-Item src/XiaohanHuchuan/index.html installer/payload/ }
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/ChineseSimplified.isl" -OutFile "C:\Program Files (x86)\Inno Setup 6\Languages\ChineseSimplified.isl"
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer/xiaohan-huchuan.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path portable | Out-Null
+          Copy-Item installer/payload/XiaohanHuchuan.exe portable/
+          Copy-Item installer/payload/index.html portable/
+          Copy-Item installer/使用说明.txt portable/
+          Compress-Archive -Path portable/* -DestinationPath dist/XiaohanHuchuan-Portable-v1.0.0.zip -Force
+          Get-ChildItem dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XiaohanHuchuan-v1.0.0
+          path: dist/*
+          if-no-files-found: error
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: 晓寒文件互传 PC版 ${{ github.ref_name }}
+          body: |
+            ## 更新内容说明
+            v1.0.0 PC版首版：WebView2壳、10GB以下WebRTC直传、配对码+二维码、Setup安装向导+绿色版额外。
+          files: dist/*
