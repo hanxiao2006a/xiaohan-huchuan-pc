@@ -27,7 +27,7 @@ jobs:
         shell: pwsh
         run: |
           choco install innosetup --no-progress -y
-          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/ChineseSimplified.isl" -OutFile "C:\Program Files (x86)\Inno Setup 6\Languages\ChineseSimplified.isl"
+          try { Invoke-WebRequest -Uri "https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/ChineseSimplified.isl" -OutFile "C:\Program Files (x86)\Inno Setup 6\Languages\ChineseSimplified.isl" -ErrorAction Stop } catch { Write-Host "isl download failed, fallback English"; $defaultIsl = @("C:\Program Files (x86)\Inno Setup 6\Languages\Default.isl", "C:\Program Files (x86)\Inno Setup 6\Default.isl") | Where-Object { Test-Path $_ } | Select-Object -First 1; if ($defaultIsl) { Copy-Item $defaultIsl "C:\Program Files (x86)\Inno Setup 6\Languages\ChineseSimplified.isl" -Force; Copy-Item $defaultIsl "installer/ChineseSimplified.isl" -Force } }
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer/xiaohan-huchuan.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
       - name: Portable zip
