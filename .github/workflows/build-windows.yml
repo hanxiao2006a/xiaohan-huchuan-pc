@@ -75,12 +75,12 @@ jobs:
           Copy-Item installer/payload/XiaohanHuchuan.exe portable/
           Copy-Item installer/payload/index.html portable/
           Copy-Item installer/使用说明.txt portable/
-          Compress-Archive -Path portable/* -DestinationPath dist/XiaohanHuchuan-Portable-v1.2.0.zip -Force
+          Compress-Archive -Path portable/* -DestinationPath dist/XiaohanHuchuan-Portable-v1.3.0.zip -Force
           Get-ChildItem dist | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
-          name: XiaohanHuchuan-v1.2.0
+          name: XiaohanHuchuan-v1.3.0
           path: dist/*
           if-no-files-found: error
 
@@ -91,7 +91,7 @@ jobs:
           name: 晓寒文件互传 PC版 ${{ github.ref_name }}
           body: |
             ## 更新内容说明
-            v1.2.0 更新内容说明：配对码分临时码（6位随机）/永久码（8位本机固定）；永久码连接一次自动记住设备，下次打开自动连接、断线自动重连，不用每次输码；多人房间最多10人含房主、满员提示，成员列表、成员间自动直连，文件可指定人发送或全员广播；同时最多传输10个文件，超出排队，每文件独立进度/取消/失败重试。
+            v1.3.0 更新内容说明：新增聊天区（指定成员/全员广播）；收到聊天消息/文件到达（开始接收+接收完成）提醒——声音（可开关并保存）+顶部横幅+未读角标（标题前缀+右上角红点，点击跳转清未读）+可选桌面通知；PC 版另闪烁任务栏图标+系统提示音+窗口标题未读数。HTML/PC 两端同步。
             发布形式：Setup.exe 安装向导版（推荐）+ 绿色版 zip（额外）。
             需 Microsoft Edge WebView2 运行时（Win11/新版 Win10 自带）。
           files: dist/*
