@@ -75,12 +75,12 @@ jobs:
           Copy-Item installer/payload/XiaohanHuchuan.exe portable/
           Copy-Item installer/payload/index.html portable/
           Copy-Item installer/使用说明.txt portable/
-          Compress-Archive -Path portable/* -DestinationPath dist/XiaohanHuchuan-Portable-v1.6.0.zip -Force
+          Compress-Archive -Path portable/* -DestinationPath dist/XiaohanHuchuan-Portable-v1.7.0.zip -Force
           Get-ChildItem dist | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
-          name: XiaohanHuchuan-v1.6.0
+          name: XiaohanHuchuan-v1.7.0
           path: dist/*
           if-no-files-found: error
 
@@ -91,7 +91,7 @@ jobs:
           name: 晓寒文件互传 PC版 ${{ github.ref_name }}
           body: |
             ## 更新内容说明
-            v1.6.0 清除连接缓存：②区「清除连接缓存」二次确认后真实清除已记住设备/永久连接/房间状态/配对记录/本地缓存，断开全部连接与传输，刷新永久码+临时码（旧永久码失效需重新配对），显示清除结果。HTML/PC 两端同步。
+            v1.7.0 不走中继：ICE 只用 host/srflx 直连、禁用 TURN relay，检测到中继断开提示同 WiFi 重连；发送进度/速率/完成以接收端 ACK 确认为准防假完成。HTML/PC 两端同步。
             发布形式：Setup.exe 安装向导版（推荐）+ 绿色版 zip（额外）。
             需 Microsoft Edge WebView2 运行时（Win11/新版 Win10 自带）。
           files: dist/*
